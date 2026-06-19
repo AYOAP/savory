@@ -1,0 +1,2512 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Savory</title>
+  <style>
+    :root{
+      /* Brand */
+      --blue:#1f6bff;
+      --blue2:#0b4de6;
+      --green:#19c37d;
+      --green2:#0fae6c;
+      --yellow:#ffd54a;
+      --red:#ff3b30;
+
+      /* Neutrals */
+      --bg:#f2f4f7;
+      --panel:#ffffff;
+      --panel2:#f8fafc;
+      --text:#0b1220;
+      --muted:#5c6b82;
+      --line:#e4e8ef;
+      --shadow: 0 14px 40px rgba(16, 24, 40, .10);
+      --shadow2: 0 8px 22px rgba(16, 24, 40, .08);
+
+      /* Shape */
+      --r16:16px;
+      --r12:12px;
+      --r10:10px;
+
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;overflow:hidden}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background:var(--bg);
+    }
+
+    /* Top bar */
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:50;
+      background: linear-gradient(90deg, var(--blue), var(--blue2));
+      color:#fff;
+      box-shadow: 0 10px 26px rgba(31,107,255,.22);
+      border-bottom:1px solid rgba(255,255,255,.14);
+    }
+    .topbarInner{
+      max-width:1200px;
+      margin:0 auto;
+      padding:14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:240px;
+    }
+    .logo{
+      width:36px;
+      height:36px;
+      border-radius:12px;
+      background: rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.24);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 12px 30px rgba(0,0,0,.12);
+      padding:3px;
+    }
+    .logo svg{
+      width:100%;
+      height:100%;
+      display:block;
+    }
+    .loaderOverlay{
+      position:fixed;
+      inset:0;
+      z-index:300;
+      background:#eceef2;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+    .loaderCard{
+      width:min(760px, 100%);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:18px;
+      text-align:center;
+    }
+    .loaderBrand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap;
+      justify-content:center;
+      color:#1c2b58;
+    }
+    .loaderWordmark{
+      text-align:left;
+      line-height:1.1;
+    }
+    .loaderWordmark b{
+      font-size:56px;
+      font-weight:1000;
+      letter-spacing:.2px;
+    }
+    .loaderWordmark span{
+      display:block;
+      margin-top:6px;
+      font-size:28px;
+      color:#67738a;
+      font-weight:700;
+    }
+    .loaderTrack{
+      width:min(520px, 92vw);
+      height:14px;
+      border-radius:999px;
+      background:#dce3ee;
+      overflow:hidden;
+      border:1px solid #cfd8e6;
+    }
+    .loaderFill{
+      width:0%;
+      height:100%;
+      background:linear-gradient(90deg,#1b90d0,#60d86b);
+      transition:width .08s linear;
+    }
+    .loaderMeta{
+      width:min(520px, 92vw);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      font-size:13px;
+      font-weight:800;
+      color:#5c6b82;
+    }
+    .loaderMsg{
+      min-height:18px;
+      text-align:left;
+    }
+    .loaderPct{
+      color:#1c2b58;
+    }
+    .brandText{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      line-height:1.1;
+    }
+    .brandText b{font-size:14px}
+    .brandText span{display:none}
+
+    .topActions{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:9px 12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.20);
+      color:#fff;
+      font-size:12px;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .chip strong{font-size:12px}
+    .chipDot{
+      width:8px;height:8px;border-radius:999px;
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 0 0 4px rgba(255,255,255,.18);
+    }
+
+    .btn{
+      border:none;
+      border-radius:12px;
+      padding:10px 12px;
+      font-weight:800;
+      font-size:13px;
+      cursor:pointer;
+      transition: transform .06s ease, filter .12s ease, box-shadow .12s ease, background .12s ease;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+      line-height:1;
+      white-space:nowrap;
+    }
+    .btn:active{transform: translateY(1px)}
+    .btnGhost{
+      background: rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.22);
+      color:#fff;
+    }
+    .btnGhost:hover{filter:brightness(1.06)}
+    .btnGreen{
+      background: linear-gradient(180deg, var(--green), var(--green2));
+      color:#062012;
+      border:1px solid rgba(255,255,255,.22);
+      box-shadow: 0 10px 20px rgba(25,195,125,.20);
+    }
+    .btnGreen:hover{filter:brightness(1.02)}
+    .btnGreen:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+      box-shadow:none;
+      filter:none;
+    }
+
+    /* Layout */
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      height:calc(100vh - 72px);
+      padding:14px 16px;
+      display:grid;
+      grid-template-columns: 1.45fr 0.95fr;
+      gap:16px;
+      align-items:start;
+      overflow:hidden;
+    }
+    .wrap > .stack{
+      height:100%;
+      min-height:0;
+      overflow-y:auto;
+      overflow-x:hidden;
+      padding-right:2px;
+    }
+    .wrap > .stack:last-child{
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+    .wrap > .stack:last-child > .card:first-child{
+      flex:1 1 auto;
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+    }
+    .wrap > .stack:last-child > .card:first-child .cardBody{
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+    }
+    .wrap > .stack:last-child > .card:last-child{
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+    .wrap > .stack:last-child > .card:last-child .cardBody{
+      min-height:0;
+      overflow:auto;
+    }
+
+    @media (max-width: 1020px){
+      html,body{overflow:auto}
+      .wrap{grid-template-columns:1fr;height:auto;overflow:visible}
+      .topbarInner{flex-direction:column;align-items:flex-start}
+      .topActions{justify-content:flex-start}
+      .brand{min-width:auto}
+      .prefGrid{grid-template-columns:1fr}
+    }
+
+    /* Cards */
+    .card{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:var(--r16);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+    }
+    .cardHead{
+      padding:14px 14px 12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      background: linear-gradient(180deg, #ffffff, #fbfcfe);
+      border-bottom:1px solid var(--line);
+    }
+    .cardHead h2{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.1px;
+    }
+    .cardHead p{display:none}
+    .cardBody{padding:14px}
+    #flowCard{
+      height:100%;
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+    }
+    #flowCard .cardBody{
+      flex:1 1 auto;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+      overflow:auto;
+    }
+    .prefBar{
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fff;
+      padding:10px;
+      margin-bottom:12px;
+    }
+    .prefGrid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px;
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:0;
+    }
+    .field label{
+      font-size:11px;
+      font-weight:900;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.4px;
+    }
+    .field select,
+    .field input{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#fff;
+      color:var(--text);
+      font-size:13px;
+      padding:8px 10px;
+      outline:none;
+    }
+
+    /* Progress */
+    .progress{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-start;
+    }
+    .step{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: var(--panel2);
+      font-size:12px;
+      color:var(--muted);
+      user-select:none;
+    }
+    .step .n{
+      width:20px;height:20px;border-radius:999px;
+      display:flex;align-items:center;justify-content:center;
+      font-weight:900;
+      font-size:12px;
+      background:#e9eef7;
+      color:#2c3e66;
+    }
+    .step.active{
+      border-color: rgba(31,107,255,.25);
+      background: rgba(31,107,255,.06);
+      color:#1a3f9d;
+    }
+    .step.active .n{
+      background: rgba(31,107,255,.16);
+      color:#0b2f8a;
+    }
+    .step.done{
+      border-color: rgba(25,195,125,.26);
+      background: rgba(25,195,125,.10);
+      color:#0b6b43;
+    }
+    .step.done .n{
+      background: rgba(25,195,125,.18);
+      color:#0b6b43;
+    }
+
+    /* Recipe entry */
+    .recipeGrid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+      flex:0 0 auto;
+    }
+    @media (max-width: 820px){
+      .recipeGrid{grid-template-columns:1fr}
+    }
+
+    .recipeBox{
+      border:1px solid var(--line);
+      border-radius:var(--r16);
+      background: #fff;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+    .recipeBoxTop{
+      padding:8px 9px 7px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .recipeBoxTop b{font-size:13px}
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:12px;
+      border:1px solid var(--line);
+      background: var(--panel2);
+      color: var(--muted);
+      user-select:none;
+      white-space:nowrap;
+    }
+
+    textarea{
+      width:100%;
+      min-height:0;
+      height:78px;
+      flex:1 1 auto;
+      resize:none;
+      overflow:auto;
+      border:none;
+      outline:none;
+      padding:8px 9px;
+      font-size:12px;
+      line-height:1.35;
+      color:var(--text);
+      background:#fff;
+    }
+
+    #flowCard .hr{
+      margin:6px 0;
+    }
+    #flowCard .recipeBox .btn{
+      padding:8px 10px;
+      font-size:12px;
+      border-radius:10px;
+    }
+
+    .row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+
+    .btnLight{
+      background:#fff;
+      border:1px solid var(--line);
+      color:var(--text);
+      box-shadow: 0 6px 14px rgba(16,24,40,.06);
+    }
+    .btnLight:hover{filter:brightness(1.01)}
+
+    .btnBlue{
+      background: rgba(31,107,255,.10);
+      border:1px solid rgba(31,107,255,.26);
+      color:#0b2f8a;
+      box-shadow: 0 8px 18px rgba(31,107,255,.12);
+    }
+    .btnBlue:hover{filter:brightness(1.02)}
+
+    .btnRed{
+      background: rgba(255,59,48,.10);
+      border:1px solid rgba(255,59,48,.20);
+      color:#7d0b07;
+      box-shadow: 0 8px 18px rgba(255,59,48,.10);
+    }
+
+    /* Right column modules */
+    .stack{display:flex;flex-direction:column;gap:16px}
+
+    /* AI feed */
+    .feed{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .aiPane{
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+      height:100%;
+    }
+    .aiPane .feed{
+      flex:1 1 auto;
+      min-height:0;
+      overflow-y:auto;
+      overflow-x:hidden;
+      padding-right:4px;
+    }
+    .askBox{
+      margin-top:10px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:13px;
+      width:100%;
+      outline:none;
+      background:#fff;
+      color:var(--text);
+    }
+    .bubble{
+      width:fit-content;
+      max-width:86%;
+      border-radius: 18px;
+      padding:10px 12px;
+      border:1px solid var(--line);
+      background:#fff;
+      box-shadow: 0 8px 18px rgba(16,24,40,.06);
+      font-size:13px;
+      line-height:1.35;
+      white-space:normal;
+      overflow-wrap:anywhere;
+    }
+    .bubble.ai{
+      border-color: rgba(31,107,255,.20);
+      background: rgba(31,107,255,.06);
+    }
+    .bubble.you{
+      border-color: rgba(25,195,125,.20);
+      background: rgba(25,195,125,.08);
+      align-self:flex-end;
+    }
+    .bubbleHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:6px;
+    }
+    .who{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-weight:900;
+      font-size:12px;
+      color:#0b2f8a;
+    }
+    .who .miniLogo{
+      width:18px;height:18px;border-radius:6px;
+      background: linear-gradient(135deg, var(--blue), var(--blue2));
+      box-shadow: 0 10px 20px rgba(31,107,255,.18);
+    }
+    .time{
+      font-size:11px;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    /* Matched list and cart list */
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .item{
+      border:1px solid var(--line);
+      border-radius:var(--r16);
+      background:#fff;
+      box-shadow: 0 8px 18px rgba(16,24,40,.06);
+      padding:12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .itemL{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      min-width:0;
+    }
+    .icon{
+      width:34px;height:34px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;
+      font-weight:900;
+      border:1px solid var(--line);
+      background: var(--panel2);
+      flex:0 0 auto;
+    }
+    .icon.ok{
+      border-color: rgba(25,195,125,.25);
+      background: rgba(25,195,125,.12);
+      color:#0a6a43;
+    }
+    .icon.warn{
+      border-color: rgba(255,213,74,.35);
+      background: rgba(255,213,74,.22);
+      color:#7a5a00;
+    }
+    .icon.bad{
+      border-color: rgba(255,59,48,.28);
+      background: rgba(255,59,48,.14);
+      color:#7d0b07;
+    }
+
+    .itemText{
+      min-width:0;
+    }
+    .itemText b{
+      display:block;
+      font-size:13px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .meta{
+      margin-top:4px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.25;
+    }
+
+    .tags{
+      margin-top:8px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .tag{
+      font-size:11px;
+      font-weight:900;
+      padding:6px 9px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: var(--panel2);
+      color: #1c2b4a;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .tag.savings{
+      border-color: rgba(255,213,74,.45);
+      background: rgba(255,213,74,.26);
+      color:#6f5200;
+    }
+    .tag.alert{
+      border-color: rgba(255,59,48,.30);
+      background: rgba(255,59,48,.14);
+      color:#7d0b07;
+    }
+    .tag.ai{
+      border-color: rgba(31,107,255,.24);
+      background: rgba(31,107,255,.10);
+      color:#0b2f8a;
+    }
+
+    .itemR{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      align-items:flex-end;
+      flex:0 0 auto;
+    }
+    .miniBtn{
+      border:none;
+      cursor:pointer;
+      font-weight:900;
+      font-size:12px;
+      padding:9px 10px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      box-shadow: 0 8px 18px rgba(16,24,40,.06);
+      transition: transform .06s ease, filter .12s ease;
+      white-space:nowrap;
+    }
+    .miniBtn:active{transform: translateY(1px)}
+    .miniBtn.green{
+      background: rgba(25,195,125,.14);
+      border-color: rgba(25,195,125,.26);
+      color:#0b6b43;
+    }
+    .miniBtn.blue{
+      background: rgba(31,107,255,.10);
+      border-color: rgba(31,107,255,.22);
+      color:#0b2f8a;
+    }
+    .miniBtn.red{
+      background: rgba(255,59,48,.10);
+      border-color: rgba(255,59,48,.20);
+      color:#7d0b07;
+    }
+
+    /* Summary card */
+    .summaryGrid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:12px;
+    }
+    .summaryBox{
+      border:1px solid var(--line);
+      border-radius:var(--r16);
+      background: #fff;
+      box-shadow: 0 8px 18px rgba(16,24,40,.06);
+      padding:12px;
+    }
+    .summaryBox .k{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+    }
+    .summaryBox .v{
+      margin-top:6px;
+      font-size:16px;
+      font-weight:1000;
+      letter-spacing:.2px;
+    }
+    .summaryBox .v.sv{
+      color:#6f5200;
+    }
+    .summaryBox .v.ct{
+      color:#0b2f8a;
+    }
+    .summaryBox .v.warn{
+      color:#b42318;
+    }
+    .budgetFlag{
+      margin-top:6px;
+      font-size:11px;
+      font-weight:900;
+      color:#b42318;
+      display:none;
+    }
+
+    .bigCTA{
+      width:100%;
+      justify-content:center;
+      padding:12px 14px;
+      border-radius:14px;
+      font-size:14px;
+      box-shadow: 0 12px 26px rgba(25,195,125,.20);
+    }
+
+    /* Modals */
+    .backdrop{
+      position:fixed;
+      inset:0;
+      background: rgba(11,18,32,.50);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:100;
+      padding:16px;
+    }
+    .modal{
+      width:min(760px, 100%);
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modalHead{
+      padding:14px 14px 12px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      background: linear-gradient(180deg, #ffffff, #fbfcfe);
+    }
+    .modalHead b{font-size:14px}
+    .modalBody{padding:14px}
+    .optGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width: 760px){
+      .optGrid{grid-template-columns:1fr}
+      .summaryGrid{grid-template-columns:1fr}
+    }
+    .opt{
+      border:1px solid var(--line);
+      border-radius:var(--r16);
+      padding:12px;
+      background:#fff;
+      box-shadow: 0 8px 18px rgba(16,24,40,.06);
+      cursor:pointer;
+      transition: transform .06s ease, filter .12s ease;
+    }
+    .opt:active{transform: translateY(1px)}
+    .opt b{display:block;font-size:13px}
+    .opt span{display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.3}
+    .opt .tagRow{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+
+    /* Toast */
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:18px;
+      transform: translateX(-50%);
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:999px;
+      box-shadow: var(--shadow2);
+      padding:10px 12px;
+      font-size:13px;
+      font-weight:900;
+      display:none;
+      z-index:120;
+      max-width: 92vw;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    /* Tiny helpers */
+    .muted{color:var(--muted)}
+    .hr{height:1px;background:var(--line);margin:14px 0}
+    .sr{position:absolute;left:-9999px}
+    #matchList {
+      flex:1 1 auto;
+      min-height: 0;
+      max-height: none;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    #cartList{
+      max-height:22vh;
+      overflow:auto;
+    }
+    .modeTabs{
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .modeBtn{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:10px;
+      font-size:12px;
+      font-weight:900;
+      color:var(--muted);
+      padding:7px 10px;
+      cursor:pointer;
+    }
+    .modeBtn.active{
+      background:rgba(31,107,255,.10);
+      border-color:rgba(31,107,255,.26);
+      color:#0b2f8a;
+    }
+    .subSection{
+      margin-top:12px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fff;
+      padding:10px;
+    }
+    .subHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:8px;
+    }
+    .subHead b{font-size:12px}
+    .recList{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      max-height:130px;
+      overflow:auto;
+    }
+    .rec{
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#fff;
+      padding:9px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .rec b{display:block;font-size:12px}
+    .rec .meta{margin-top:3px}
+    .guardrailList{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      max-height:120px;
+      overflow:auto;
+    }
+    .guard{
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:8px 9px;
+      font-size:12px;
+      background:#fff;
+    }
+    .guard.warn{
+      border-color: rgba(255,59,48,.30);
+      background: rgba(255,59,48,.08);
+      color:#7d0b07;
+    }
+    .guard.good{
+      border-color: rgba(25,195,125,.28);
+      background: rgba(25,195,125,.10);
+      color:#0b6b43;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="loaderOverlay" id="loaderOverlay">
+    <div class="loaderCard">
+      <div class="loaderBrand">
+        <svg width="146" height="146" viewBox="0 0 512 512" aria-hidden="true">
+          <defs>
+            <linearGradient id="savoryLoaderG" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1790d0"></stop>
+              <stop offset="100%" stop-color="#63d86a"></stop>
+            </linearGradient>
+          </defs>
+          <path d="M116 136h56c10 0 19 6 22 16l70 204c3 10 12 16 22 16h150" fill="none" stroke="#1790d0" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M188 192h248c15 0 25 14 20 29l-40 128c-3 10-12 17-23 17H229" fill="url(#savoryLoaderG)"></path>
+          <path d="M256 250l36 36 92-92" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="246" cy="430" r="24" fill="#1a9dd3"></circle>
+          <circle cx="360" cy="430" r="24" fill="#35c2b4"></circle>
+        </svg>
+        <div class="loaderWordmark">
+          <b>Savory</b>
+          <span>Your cart, perfected.</span>
+        </div>
+      </div>
+      <div class="loaderTrack">
+        <div class="loaderFill" id="loaderFill"></div>
+      </div>
+      <div class="loaderMeta">
+        <div class="loaderMsg" id="loaderMsg">Getting your savings ready...</div>
+        <div class="loaderPct" id="loaderPct">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <div class="topbarInner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 512 512">
+            <defs>
+              <linearGradient id="savoryTopG" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1790d0"></stop>
+                <stop offset="100%" stop-color="#63d86a"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M112 142h56c10 0 19 6 22 16l66 191c3 10 12 16 22 16h139" fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M186 196h244c14 0 24 13 20 27l-39 120c-3 10-12 17-22 17H226" fill="url(#savoryTopG)"></path>
+            <path d="M252 250l33 33 84-84" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="240" cy="424" r="22" fill="#1a9dd3"></circle>
+            <circle cx="347" cy="424" r="22" fill="#35c2b4"></circle>
+          </svg>
+        </div>
+        <div class="brandText">
+          <b>Savory</b>
+          <span></span>
+        </div>
+      </div>
+
+      <div class="topActions">
+        <div class="chip" id="chipStatus">
+          <div class="chipDot" id="chipDot"></div>
+          <strong id="chipText">Ready</strong>
+        </div>
+        <button class="btn btnGhost" id="btnLoad">Load demo</button>
+        <button class="btn btnGhost" id="btnReset">Restart demo</button>
+        <button class="btn btnGreen" id="btnAddAllTop" disabled>
+          Add all to cart
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- Left column -->
+    <div class="stack">
+      <div class="card" id="flowCard">
+        <div class="cardHead">
+          <div>
+            <h2>Flow</h2>
+            <p>Keep it fast, keep it clean, keep it obvious what to do next.</p>
+          </div>
+          <div class="progress" aria-label="Flow steps">
+            <div class="step active" id="step1"><div class="n">1</div>Scan</div>
+            <div class="step" id="step2"><div class="n">2</div>Review</div>
+            <div class="step" id="step3"><div class="n">3</div>Cart</div>
+            <div class="step" id="step4"><div class="n">4</div>Route</div>
+          </div>
+        </div>
+        <div class="cardBody">
+          <div class="prefBar">
+            <div class="prefGrid">
+              <div class="field">
+                <label for="goalSelect">Nutrition goal</label>
+                <select id="goalSelect">
+                  <option value="balanced">Balanced nutrition</option>
+                  <option value="protein">Higher protein</option>
+                  <option value="budget">Lower cost focus</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="householdSelect">Household size</label>
+                <select id="householdSelect">
+                  <option value="1">1 person</option>
+                  <option value="2" selected>2 people</option>
+                  <option value="4">4 people</option>
+                  <option value="6">6+ people</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="accessSelect">Shopping access</label>
+                <select id="accessSelect">
+                  <option value="hybrid" selected>Hybrid</option>
+                  <option value="store">In-store only</option>
+                  <option value="delivery">Delivery first</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="dietSelect">Diet style</label>
+                <select id="dietSelect">
+                  <option value="omnivore" selected>Omnivore</option>
+                  <option value="vegetarian">Vegetarian</option>
+                  <option value="pescatarian">Pescatarian</option>
+                  <option value="dairy_free">Dairy free</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="allergenSelect">Allergen</label>
+                <select id="allergenSelect">
+                  <option value="none" selected>None</option>
+                  <option value="peanut">Peanut</option>
+                  <option value="dairy">Dairy</option>
+                  <option value="gluten">Gluten</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="budgetInput">Budget cap ($)</label>
+                <input id="budgetInput" type="number" min="0" step="1" value="35" />
+              </div>
+            </div>
+          </div>
+
+          <div class="recipeGrid">
+            <div class="recipeBox">
+              <div class="recipeBoxTop">
+                <b>Paste ingredients</b>
+                <span class="pill">One per line</span>
+              </div>
+              <textarea id="recipeInput" spellcheck="false">1 lb chicken breast
+2 bell peppers
+1 head broccoli
+2 carrots
+1 cup jasmine rice
+1 tbsp soy sauce
+1 tbsp olive oil
+2 cloves garlic
+salt
+black pepper</textarea>
+            </div>
+
+            <div class="recipeBox">
+              <div class="recipeBoxTop">
+                <b>Controls</b>
+                <span class="pill">Prototype</span>
+              </div>
+              <div style="padding:8px">
+                <button class="btn btnBlue" id="btnScan" style="width:100%;justify-content:center">
+                  Scan recipe
+                </button>
+
+                <div class="hr"></div>
+
+                <button class="btn btnGreen bigCTA" id="btnAddAll" disabled>
+                  Add all matched items
+                </button>
+
+                <div style="margin-top:5px">
+                  <button class="btn btnLight" id="btnViewRoute" style="width:100%;justify-content:center" disabled>
+                    View store route
+                  </button>
+                </div>
+
+                <div style="margin-top:5px">
+                  <button class="btn btnRed" id="btnClear" style="width:100%;justify-content:center">
+                    Clear ingredients
+                  </button>
+                </div>
+                <div style="margin-top:5px">
+                  <button class="btn btnLight" id="btnRefreshData" style="width:100%;justify-content:center">
+                    Refresh prices & stock
+                  </button>
+                </div>
+
+                <div style="margin-top:5px;font-size:11px" class="muted" id="hintText">
+                  Scan to generate matches.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="card" id="aiCard" style="box-shadow:none;border-radius:14px;flex:1 1 auto;display:flex;flex-direction:column;min-height:0">
+            <div class="cardHead" style="border-bottom:1px solid var(--line);border-radius:0;background:#fff">
+              <div>
+                <h2 style="font-size:14px;margin:0">AI suggestions</h2>
+                <p style="margin:6px 0 0"></p>
+              </div>
+            </div>
+            <div class="cardBody aiPane">
+              <div class="feed" id="feed"></div>
+              <input class="askBox" id="askInput" type="text" placeholder="Ask me a question?" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column -->
+    <div class="stack">
+      <div class="card" id="matchCard">
+        <div class="cardHead">
+          <div>
+            <h2>Matched items</h2>
+            <p></p>
+          </div>
+        </div>
+        <div class="cardBody">
+          <div class="list" id="matchList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardHead">
+          <div>
+            <h2>Cart</h2>
+            <p></p>
+          </div>
+          <div class="modeTabs">
+            <button class="modeBtn active" id="btnModeStore">In-store</button>
+            <button class="modeBtn" id="btnModeDelivery">Delivery</button>
+          </div>
+        </div>
+        <div class="cardBody">
+          <div class="summaryGrid">
+            <div class="summaryBox">
+              <div class="k">Items in cart</div>
+              <div class="v ct" id="cartCount">0</div>
+            </div>
+            <div class="summaryBox">
+              <div class="k">Total savings</div>
+              <div class="v sv" id="totalSavings">$0.00</div>
+            </div>
+            <div class="summaryBox">
+              <div class="k">Auto coupons</div>
+              <div class="v sv" id="autoCoupons">$0.00</div>
+            </div>
+            <div class="summaryBox">
+              <div class="k">Nutrition score</div>
+              <div class="v ct" id="nutritionScore">0/100</div>
+            </div>
+            <div class="summaryBox">
+              <div class="k">Cart total</div>
+              <div class="v ct" id="cartTotal">$0.00</div>
+              <div class="budgetFlag" id="budgetFlag">Over budget</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <button class="btn btnGreen bigCTA" id="btnCheckout" disabled>
+              Checkout
+            </button>
+          </div>
+
+          <div class="subSection">
+            <div class="subHead">
+              <b>Smart add-ons</b>
+              <span class="tag ai" id="recTag">Personalized</span>
+            </div>
+            <div class="recList" id="recList"></div>
+          </div>
+
+          <div class="subSection">
+            <div class="subHead">
+              <b>Guardrails</b>
+              <span class="tag" id="guardrailTag">Monitoring</span>
+            </div>
+            <div class="guardrailList" id="guardrailList"></div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="list" id="cartList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Substitution modal -->
+  <div class="backdrop" id="subBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modalHead">
+        <div>
+          <b id="subTitle">Choose a substitute</b>
+          <div class="muted" style="margin-top:6px;font-size:12px" id="subSubtitle"></div>
+        </div>
+        <button class="miniBtn blue" id="subClose">Close</button>
+      </div>
+      <div class="modalBody">
+        <div class="optGrid" id="subGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Route modal -->
+  <div class="backdrop" id="routeBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modalHead">
+        <div>
+          <b>Store route</b>
+          <div class="muted" style="margin-top:6px;font-size:12px">Stops sorted by aisle for a clean run through the store.</div>
+        </div>
+        <button class="miniBtn blue" id="routeClose">Close</button>
+      </div>
+      <div class="modalBody" id="routeBody"></div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="deliveryBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modalHead">
+        <div>
+          <b>Delivery handoff</b>
+          <div class="muted" style="margin-top:6px;font-size:12px">Choose a destination for your ready-to-purchase cart.</div>
+        </div>
+        <button class="miniBtn blue" id="deliveryClose">Close</button>
+      </div>
+      <div class="modalBody">
+        <div class="optGrid" id="deliveryGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="confirmBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modalHead">
+        <div>
+          <b id="confirmTitle">Woohoo! Your order is on the way.</b>
+          <div class="muted" style="margin-top:6px;font-size:12px" id="confirmSubtitle"></div>
+        </div>
+        <button class="miniBtn blue" id="confirmClose">Close</button>
+      </div>
+      <div class="modalBody" id="confirmBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+    let loaderTimer = null;
+    let loaderMsgTimer = null;
+
+    const catalog = [
+      { key:"chicken breast", aisle:"Aisle 3", dept:"Meat", coupon:0.00, confidence:"high", price:6.99, inStock:true },
+      { key:"bell peppers", aisle:"Produce Aisle 1", dept:"Produce", coupon:1.00, confidence:"high", price:2.49, inStock:true },
+      { key:"broccoli", aisle:"Produce Aisle 1", dept:"Produce", coupon:0.00, confidence:"high", price:1.99, inStock:true },
+      { key:"carrots", aisle:"Produce Aisle 1", dept:"Produce", coupon:0.50, confidence:"high", price:1.49, inStock:true },
+      { key:"jasmine rice", aisle:"Aisle 5", dept:"Pantry", coupon:0.00, confidence:"medium", price:3.49, inStock:true },
+      { key:"soy sauce", aisle:"Aisle 6", dept:"Pantry", coupon:0.00, confidence:"high", price:2.99, inStock:true },
+      { key:"olive oil", aisle:"Aisle 6", dept:"Pantry", coupon:0.00, confidence:"medium", price:5.99, inStock:true },
+      { key:"garlic", aisle:"Produce Aisle 1", dept:"Produce", coupon:0.00, confidence:"high", price:0.89, inStock:false },
+      { key:"salt", aisle:"Aisle 7", dept:"Pantry", coupon:0.00, confidence:"high", price:1.19, inStock:true },
+      { key:"black pepper", aisle:"Aisle 7", dept:"Pantry", coupon:0.00, confidence:"medium", price:2.29, inStock:true }
+    ];
+
+    const subs = {
+      "garlic": [
+        { name:"Pre minced garlic jar", aisle:"Aisle 6", dept:"Pantry", price:2.99, coupon:0.00, note:"Easy swap, strong flavor" },
+        { name:"Garlic paste tube", aisle:"Aisle 6", dept:"Pantry", price:3.49, coupon:0.00, note:"Closest to fresh garlic" },
+        { name:"Garlic powder", aisle:"Aisle 7", dept:"Pantry", price:1.79, coupon:0.00, note:"Different texture, still works" }
+      ]
+    };
+
+    let matched = [];
+    let cart = [];
+    let shopMode = "store";
+    const profile = {
+      goal:"balanced",
+      household:2,
+      access:"hybrid",
+      diet:"omnivore",
+      allergen:"none",
+      budgetCap:35
+    };
+    const STORAGE_KEY = "savory_mock_state_v1";
+
+    const itemMeta = {
+      "chicken breast": { protein:24, fiber:0, diet:["omnivore"], allergens:[] },
+      "bell peppers": { protein:1, fiber:2, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] },
+      "broccoli": { protein:3, fiber:3, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] },
+      "carrots": { protein:1, fiber:2, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] },
+      "jasmine rice": { protein:4, fiber:1, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] },
+      "soy sauce": { protein:1, fiber:0, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:["gluten"] },
+      "olive oil": { protein:0, fiber:0, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] },
+      "garlic": { protein:0, fiber:0, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] },
+      "salt": { protein:0, fiber:0, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] },
+      "black pepper": { protein:0, fiber:0, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] },
+      "baby spinach": { protein:3, fiber:2, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] },
+      "plain greek yogurt": { protein:10, fiber:0, diet:["omnivore","vegetarian","pescatarian"], allergens:["dairy"] },
+      "blueberries": { protein:1, fiber:2, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] },
+      "eggs (12ct)": { protein:6, fiber:0, diet:["omnivore","pescatarian"], allergens:[] },
+      "cottage cheese": { protein:11, fiber:0, diet:["omnivore","vegetarian","pescatarian"], allergens:["dairy"] },
+      "chickpeas": { protein:7, fiber:6, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] },
+      "frozen mixed vegetables": { protein:2, fiber:3, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] },
+      "oats": { protein:5, fiber:4, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:["gluten"] },
+      "bananas": { protein:1, fiber:3, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] }
+    };
+
+    const recCatalog = {
+      balanced: [
+        { key:"baby spinach", dept:"Produce", aisle:"Produce Aisle 1", price:2.29, coupon:0.50, reason:"Adds fiber and iron to meals" },
+        { key:"plain greek yogurt", dept:"Dairy", aisle:"Aisle 9", price:4.49, coupon:1.00, reason:"High protein snack or sauce base" },
+        { key:"blueberries", dept:"Produce", aisle:"Produce Aisle 1", price:3.99, coupon:0.75, reason:"Easy antioxidant add-on" }
+      ],
+      protein: [
+        { key:"eggs (12ct)", dept:"Dairy", aisle:"Aisle 9", price:3.49, coupon:0.50, reason:"Fast protein for breakfasts" },
+        { key:"cottage cheese", dept:"Dairy", aisle:"Aisle 9", price:3.99, coupon:0.75, reason:"High protein, low prep" },
+        { key:"chickpeas", dept:"Pantry", aisle:"Aisle 5", price:1.29, coupon:0.25, reason:"Protein + fiber for bowls" }
+      ],
+      budget: [
+        { key:"frozen mixed vegetables", dept:"Frozen", aisle:"Aisle 11", price:1.99, coupon:0.50, reason:"Low-cost nutrient coverage" },
+        { key:"oats", dept:"Pantry", aisle:"Aisle 4", price:2.49, coupon:0.75, reason:"Affordable breakfasts for the week" },
+        { key:"bananas", dept:"Produce", aisle:"Produce Aisle 1", price:1.49, coupon:0.30, reason:"Lowest-cost fruit option" }
+      ]
+    };
+
+    function toast(msg){
+      const t = $("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(()=> t.style.display="none", 2200);
+    }
+
+    function runLoaderSequence(){
+      const overlay = $("loaderOverlay");
+      const fill = $("loaderFill");
+      const msg = $("loaderMsg");
+      const pct = $("loaderPct");
+      const messages = [
+        "Getting your savings ready...",
+        "Making savings sweeter...",
+        "Personalizing healthy choices...",
+        "Mapping your fastest grocery route..."
+      ];
+
+      if(loaderTimer) clearInterval(loaderTimer);
+      if(loaderMsgTimer) clearInterval(loaderMsgTimer);
+
+      overlay.style.display = "flex";
+      let progress = 0;
+      let i = 0;
+      msg.textContent = messages[0];
+      fill.style.width = "0%";
+      pct.textContent = "0%";
+
+      loaderMsgTimer = setInterval(()=>{
+        i = (i + 1) % messages.length;
+        msg.textContent = messages[i];
+      }, 560);
+
+      loaderTimer = setInterval(()=>{
+        progress += 1;
+        if(progress >= 100) progress = 100;
+        fill.style.width = `${progress}%`;
+        pct.textContent = `${Math.round(progress)}%`;
+        if(progress >= 100){
+          clearInterval(loaderTimer);
+          clearInterval(loaderMsgTimer);
+          loaderTimer = null;
+          loaderMsgTimer = null;
+          setTimeout(()=>{ overlay.style.display = "none"; }, 220);
+        }
+      }, 50);
+    }
+
+    function saveState(){
+      const payload = {
+        matched,
+        cart,
+        shopMode,
+        recipe: $("recipeInput").value,
+        profile: { ...profile }
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function loadState(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return false;
+      try{
+        const data = JSON.parse(raw);
+        if(data.profile){
+          Object.assign(profile, data.profile);
+          $("goalSelect").value = profile.goal;
+          $("householdSelect").value = String(profile.household);
+          $("accessSelect").value = profile.access;
+          $("dietSelect").value = profile.diet;
+          $("allergenSelect").value = profile.allergen;
+          $("budgetInput").value = String(profile.budgetCap);
+        }
+        if(typeof data.recipe === "string") $("recipeInput").value = data.recipe;
+        matched = Array.isArray(data.matched) ? data.matched : [];
+        cart = Array.isArray(data.cart) ? data.cart : [];
+        shopMode = data.shopMode === "delivery" ? "delivery" : "store";
+        return true;
+      }catch{
+        return false;
+      }
+    }
+
+    function metaFor(key){
+      return itemMeta[key] || { protein:0, fiber:0, diet:["omnivore","vegetarian","pescatarian","dairy_free"], allergens:[] };
+    }
+
+    function isAllowedForProfile(key){
+      const meta = metaFor(key);
+      const dietPass = meta.diet.includes(profile.diet) || profile.diet === "omnivore";
+      const allergenPass = profile.allergen === "none" || !meta.allergens.includes(profile.allergen);
+      return dietPass && allergenPass;
+    }
+
+    function totalSpend(){
+      return cart.reduce((s, it)=> s + (it.price || 0), 0);
+    }
+
+    function setStatus(mode, text){
+      $("chipText").textContent = text;
+      const dot = $("chipDot");
+      dot.style.background = "rgba(255,255,255,.9)";
+      dot.style.boxShadow = "0 0 0 4px rgba(255,255,255,.18)";
+
+      if(mode === "good"){
+        dot.style.background = "rgba(255,255,255,.95)";
+        $("chipStatus").style.background = "rgba(255,255,255,.16)";
+      }
+      if(mode === "warn"){
+        $("chipStatus").style.background = "rgba(255,213,74,.22)";
+        $("chipStatus").style.borderColor = "rgba(255,213,74,.30)";
+      }
+      if(mode === "bad"){
+        $("chipStatus").style.background = "rgba(255,59,48,.18)";
+        $("chipStatus").style.borderColor = "rgba(255,59,48,.26)";
+      }
+      if(mode === "idle"){
+        $("chipStatus").style.background = "rgba(255,255,255,.14)";
+        $("chipStatus").style.borderColor = "rgba(255,255,255,.20)";
+      }
+    }
+
+    function stepState(s1, s2, s3, s4){
+      const map = [
+        ["step1", s1],
+        ["step2", s2],
+        ["step3", s3],
+        ["step4", s4],
+      ];
+      for(const [id, state] of map){
+        const el = $(id);
+        el.classList.remove("active","done");
+        if(state === "active") el.classList.add("active");
+        if(state === "done") el.classList.add("done");
+      }
+    }
+
+    function feedPush(who, msg){
+      const feed = $("feed");
+      const wrap = document.createElement("div");
+      wrap.className = "bubble " + (who === "ai" ? "ai" : "you");
+
+      const header = document.createElement("div");
+      header.className = "bubbleHeader";
+
+      const left = document.createElement("div");
+      left.className = "who";
+      left.innerHTML = who === "ai"
+        ? `<div class="miniLogo"></div>Savory`
+        : `You`;
+
+      const right = document.createElement("div");
+      right.className = "time";
+      right.textContent = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+
+      header.appendChild(left);
+      header.appendChild(right);
+
+      const body = document.createElement("div");
+      body.textContent = msg;
+
+      wrap.appendChild(header);
+      wrap.appendChild(body);
+      feed.appendChild(wrap);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function normalizeLine(line){
+      return line.trim().toLowerCase()
+        .replace(/[0-9]/g,"")
+        .replace(/cups|cup|tbsp|tsp|lbs|lb|cloves|clove|heads|head/g,"")
+        .replace(/\s+/g," ")
+        .trim();
+    }
+
+    function parse(text){
+      const lines = text.split("\n").map(l=>l.trim()).filter(Boolean);
+      const keys = [];
+      const map = [
+        ["chicken breast","chicken breast"],
+        ["bell pepper","bell peppers"],
+        ["bell peppers","bell peppers"],
+        ["broccoli florets","broccoli"],
+        ["broccoli","broccoli"],
+        ["carrot","carrots"],
+        ["carrots","carrots"],
+        ["jasmine rice","jasmine rice"],
+        ["rice","jasmine rice"],
+        ["soy sauce","soy sauce"],
+        ["olive oil","olive oil"],
+        ["garlic","garlic"],
+        ["salt","salt"],
+        ["black pepper","black pepper"],
+        ["pepper","black pepper"]
+      ];
+
+      for(const raw of lines){
+        const n = normalizeLine(raw);
+        if(!n) continue;
+        let key = null;
+        for(const [needle, val] of map){
+          if(n.includes(needle)){ key = val; break; }
+        }
+        if(!key){
+          const parts = n.split(" ");
+          key = parts.slice(-2).join(" ");
+        }
+        keys.push(key);
+      }
+      return [...new Set(keys)];
+    }
+
+    function match(keys){
+      return keys.map(k=>{
+        const f = catalog.find(x=>x.key === k);
+        if(!f){
+          return { key:k, aisle:"Unknown", dept:"Unknown", coupon:0.00, confidence:"low", price:0.00, inStock:true, status:"uncertain" };
+        }
+        const allowed = isAllowedForProfile(f.key);
+        return {
+          key:f.key,
+          aisle:f.aisle,
+          dept:f.dept,
+          coupon:f.coupon,
+          confidence:f.confidence,
+          price:f.price,
+          inStock:f.inStock,
+          status: !allowed ? "blocked" : (f.inStock ? "ok" : "out")
+        };
+      });
+    }
+
+    function iconClass(item){
+      if(item.status === "blocked") return "bad";
+      if(item.status === "ok") return "ok";
+      if(item.status === "out") return "bad";
+      return "warn";
+    }
+
+    function savingsTag(item){
+      if(item.coupon && item.coupon > 0) return `<span class="tag savings">Save $${item.coupon.toFixed(2)}</span>`;
+      return "";
+    }
+
+    function priceTag(item){
+      return `<span class="tag">$${(item.price || 0).toFixed(2)}</span>`;
+    }
+
+    function confTag(item){
+      const label = item.confidence === "high" ? "High match" : item.confidence === "medium" ? "Medium match" : "Low match";
+      return `<span class="tag ai">${label}</span>`;
+    }
+
+    function alertTag(item){
+      if(item.status === "blocked") return `<span class="tag alert">Conflicts with profile</span>`;
+      if(item.status === "out") return `<span class="tag alert">Out of stock</span>`;
+      if(item.status === "uncertain") return `<span class="tag alert" style="border-color:rgba(255,213,74,.55);background:rgba(255,213,74,.26);color:#6f5200">Needs confirm</span>`;
+      return "";
+    }
+
+    function setMode(mode){
+      shopMode = mode;
+      $("btnModeStore").classList.toggle("active", mode === "store");
+      $("btnModeDelivery").classList.toggle("active", mode === "delivery");
+      $("btnCheckout").textContent = mode === "delivery" ? "Send to delivery cart" : "Checkout";
+      $("btnViewRoute").textContent = mode === "delivery" ? "Route unavailable in delivery mode" : "View store route";
+      if(mode === "delivery"){
+        $("btnViewRoute").disabled = true;
+      } else {
+        $("btnViewRoute").disabled = cart.length === 0;
+      }
+      updateButtons();
+      saveState();
+    }
+
+    function autoCouponValue(){
+      let bonus = 0;
+      if(profile.goal === "budget" && cart.length >= 3) bonus += 1.50;
+      if(profile.household >= 4 && cart.length >= 4) bonus += 1.00;
+      if(shopMode === "delivery" && cart.length >= 5) bonus += 2.00;
+      return bonus;
+    }
+
+    function nutritionScore(){
+      if(cart.length === 0) return 0;
+      const totals = cart.reduce((acc, it)=>{
+        const m = metaFor(it.key);
+        acc.protein += m.protein;
+        acc.fiber += m.fiber;
+        return acc;
+      }, { protein:0, fiber:0 });
+      let score = Math.min(100, (totals.protein * 2) + (totals.fiber * 3));
+      if(profile.goal === "protein") score = Math.min(100, score + 8);
+      if(profile.goal === "budget" && totalSpend() <= profile.budgetCap) score = Math.min(100, score + 6);
+      return Math.round(score);
+    }
+
+    function renderGuardrails(){
+      const list = $("guardrailList");
+      const rows = [];
+      const spend = totalSpend();
+      const blocked = matched.filter(x => x.status === "blocked").length;
+      const overBudget = spend > profile.budgetCap;
+      const allergenHits = cart.filter(it => metaFor(it.key).allergens.includes(profile.allergen)).length;
+
+      rows.push({
+        tone: overBudget ? "warn" : "good",
+        text: overBudget
+          ? `Over budget by $${(spend - profile.budgetCap).toFixed(2)}`
+          : `Within budget (${spend.toFixed(2)} / ${profile.budgetCap.toFixed(2)})`
+      });
+      rows.push({
+        tone: blocked > 0 ? "warn" : "good",
+        text: blocked > 0 ? `${blocked} matched item(s) conflict with profile` : "No profile conflicts in matched list"
+      });
+      rows.push({
+        tone: allergenHits > 0 ? "warn" : "good",
+        text: profile.allergen === "none"
+          ? "No allergen filter selected"
+          : (allergenHits > 0 ? `${allergenHits} cart item(s) contain ${profile.allergen}` : `No ${profile.allergen} detected in cart`)
+      });
+
+      list.innerHTML = rows.map(r => `<div class="guard ${r.tone}">${r.text}</div>`).join("");
+      $("guardrailTag").textContent = rows.some(r=>r.tone==="warn") ? "Action needed" : "Healthy";
+    }
+
+    function refreshMarketData(){
+      catalog.forEach((item)=>{
+        const drift = (Math.random() * 0.8) - 0.4;
+        item.price = Math.max(0.59, +(item.price + drift).toFixed(2));
+        if(Math.random() < 0.14) item.inStock = !item.inStock;
+        item.coupon = Math.random() < 0.35 ? +(Math.random() * 1.75).toFixed(2) : 0.00;
+      });
+
+      if(matched.length){
+        matched = matched.map((it)=>{
+          const latest = catalog.find(c=>c.key===it.key);
+          if(!latest) return it;
+          const allowed = isAllowedForProfile(latest.key);
+          return {
+            ...it,
+            price: latest.price,
+            coupon: latest.coupon,
+            inStock: latest.inStock,
+            status: !allowed ? "blocked" : (latest.inStock ? "ok" : "out")
+          };
+        });
+      }
+      if(cart.length){
+        cart = cart.map((it)=>{
+          const latest = catalog.find(c=>c.key===it.key);
+          return latest ? { ...it, price: latest.price, coupon: latest.coupon } : it;
+        });
+      }
+      renderMatches();
+      renderCart();
+      renderSummary();
+      renderRecommendations();
+      renderGuardrails();
+      updateButtons();
+      feedPush("ai","Store data refreshed: prices, stock, and coupons updated.");
+      toast("Live data refreshed");
+      saveState();
+    }
+
+    function renderRecommendations(){
+      const list = $("recList");
+      const pool = recCatalog[profile.goal] || recCatalog.balanced;
+      $("recTag").textContent =
+        profile.goal === "protein" ? "Protein focus" :
+        profile.goal === "budget" ? "Budget focus" :
+        "Balanced";
+
+      const used = new Set([...matched.map(x=>x.key), ...cart.map(x=>x.key)]);
+      const recs = pool.filter(x => !used.has(x.key) && isAllowedForProfile(x.key)).slice(0, 3);
+      list.innerHTML = "";
+
+      if(matched.length === 0){
+        list.innerHTML = `<div class="muted" style="font-size:12px">Scan ingredients to unlock personalized add-ons.</div>`;
+        return;
+      }
+      if(recs.length === 0){
+        list.innerHTML = `<div class="muted" style="font-size:12px">No add-ons fit your current profile filters.</div>`;
+        return;
+      }
+
+      recs.forEach((r)=>{
+        const div = document.createElement("div");
+        div.className = "rec";
+        div.innerHTML = `
+          <div>
+            <b>${r.key}</b>
+            <div class="meta">${r.reason}</div>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "miniBtn green";
+        btn.textContent = `Add $${r.price.toFixed(2)}`;
+        btn.onclick = ()=> addRecommendation(r);
+        div.appendChild(btn);
+        list.appendChild(div);
+      });
+    }
+
+    function addRecommendation(rec){
+      if(cart.some(c => c.key === rec.key)) return;
+      if(!isAllowedForProfile(rec.key)){
+        toast("Does not fit profile");
+        feedPush("ai", `${rec.key} conflicts with current diet/allergen settings.`);
+        return;
+      }
+      cart.push({
+        key: rec.key,
+        aisle: rec.aisle,
+        dept: rec.dept,
+        coupon: rec.coupon,
+        confidence: "high",
+        price: rec.price,
+        inStock: true,
+        status: "ok"
+      });
+      renderCart();
+      renderSummary();
+      renderRecommendations();
+      renderGuardrails();
+      updateButtons();
+      feedPush("ai", `Added recommended item: ${rec.key}.`);
+      toast("Added recommendation");
+      saveState();
+    }
+
+    function syncProfileFromControls(){
+      profile.goal = $("goalSelect").value;
+      profile.household = parseInt($("householdSelect").value, 10);
+      profile.access = $("accessSelect").value;
+      profile.diet = $("dietSelect").value;
+      profile.allergen = $("allergenSelect").value;
+      profile.budgetCap = Math.max(0, parseFloat($("budgetInput").value || "0"));
+      if(profile.access === "delivery") setMode("delivery");
+      if(profile.access === "store") setMode("store");
+      matched = matched.map((it)=>{
+        const base = catalog.find(c=>c.key===it.key);
+        if(!base) return it;
+        const allowed = isAllowedForProfile(base.key);
+        return { ...it, status: !allowed ? "blocked" : (base.inStock ? "ok" : "out") };
+      });
+      $("hintText").textContent = `Plan tuned for ${profile.household} people (${profile.goal}) with ${profile.diet}.`;
+      renderMatches();
+      renderCart();
+      renderSummary();
+      renderRecommendations();
+      renderGuardrails();
+      saveState();
+    }
+
+    function renderMatches(){
+      const list = $("matchList");
+      list.innerHTML = "";
+
+      if(matched.length === 0){
+        list.innerHTML = `<div class="muted" style="font-size:13px">No matches yet. Scan to populate.</div>`;
+        return;
+      }
+
+      matched.forEach((it, idx)=>{
+        const div = document.createElement("div");
+        div.className = "item";
+
+        const left = document.createElement("div");
+        left.className = "itemL";
+
+        const icon = document.createElement("div");
+        icon.className = "icon " + iconClass(it);
+        icon.textContent = it.status === "ok" ? "✓" : (it.status === "out" || it.status === "blocked") ? "!" : "?";
+
+        const text = document.createElement("div");
+        text.className = "itemText";
+        text.innerHTML = `
+          <b>${it.key}</b>
+          <div class="meta">${it.dept} · ${it.aisle}</div>
+          <div class="tags">
+            ${priceTag(it)}
+            ${confTag(it)}
+            ${savingsTag(it)}
+            ${alertTag(it)}
+          </div>
+        `;
+
+        left.appendChild(icon);
+        left.appendChild(text);
+
+        const right = document.createElement("div");
+        right.className = "itemR";
+
+        if(it.status === "out" || it.status === "blocked"){
+          const b1 = document.createElement("button");
+          b1.className = "miniBtn red";
+          b1.textContent = "Replace";
+          b1.onclick = ()=> openSub(idx);
+          right.appendChild(b1);
+        } else if(it.status === "uncertain"){
+          const b1 = document.createElement("button");
+          b1.className = "miniBtn blue";
+          b1.textContent = "Confirm";
+          b1.onclick = ()=>{
+            matched[idx] = { ...it, status:"ok", confidence: it.confidence === "low" ? "medium" : it.confidence };
+            renderMatches();
+            updateButtons();
+            feedPush("ai", `Confirmed ${matched[idx].key}. Ready to add.`);
+            toast("Confirmed");
+          };
+          right.appendChild(b1);
+        } else {
+          const b1 = document.createElement("button");
+          b1.className = "miniBtn green";
+          b1.textContent = cart.some(c=>c.key===it.key) ? "Added" : "Add";
+          b1.disabled = cart.some(c=>c.key===it.key);
+          b1.onclick = ()=> addToCart(it);
+          right.appendChild(b1);
+        }
+
+        div.appendChild(left);
+        div.appendChild(right);
+        list.appendChild(div);
+      });
+    }
+
+    function renderCart(){
+      const list = $("cartList");
+      list.innerHTML = "";
+
+      if(cart.length === 0){
+        list.innerHTML = `<div class="muted" style="font-size:13px">Cart is empty.</div>`;
+        $("btnCheckout").disabled = true;
+        $("btnViewRoute").disabled = true;
+        renderGuardrails();
+        return;
+      }
+
+      cart.forEach((it, idx)=>{
+        const div = document.createElement("div");
+        div.className = "item";
+
+        const left = document.createElement("div");
+        left.className = "itemL";
+
+        const icon = document.createElement("div");
+        icon.className = "icon ok";
+        icon.textContent = "🛒";
+
+        const text = document.createElement("div");
+        text.className = "itemText";
+        text.innerHTML = `
+          <b>${it.key}</b>
+          <div class="meta">${it.dept} · ${it.aisle}</div>
+          <div class="tags">
+            ${priceTag(it)}
+            ${savingsTag(it)}
+          </div>
+        `;
+
+        left.appendChild(icon);
+        left.appendChild(text);
+
+        const right = document.createElement("div");
+        right.className = "itemR";
+
+        const rm = document.createElement("button");
+        rm.className = "miniBtn red";
+        rm.textContent = "Remove";
+        rm.onclick = ()=>{
+          cart.splice(idx, 1);
+          renderCart();
+          renderMatches();
+          renderSummary();
+          renderRecommendations();
+          renderGuardrails();
+          updateButtons();
+          feedPush("ai", `Removed ${it.key}.`);
+          toast("Removed");
+          saveState();
+        };
+
+        right.appendChild(rm);
+
+        div.appendChild(left);
+        div.appendChild(right);
+
+        list.appendChild(div);
+      });
+
+      $("btnCheckout").disabled = false;
+      $("btnViewRoute").disabled = shopMode === "delivery";
+    }
+
+    function renderSummary(){
+      $("cartCount").textContent = String(cart.length);
+      const gross = totalSpend();
+      const directSavings = cart.reduce((s, it)=> s + (it.coupon || 0), 0);
+      const autoSavings = autoCouponValue();
+      const finalTotal = Math.max(0, gross - directSavings - autoSavings);
+      const overBudget = finalTotal > profile.budgetCap;
+      $("autoCoupons").textContent = `$${autoSavings.toFixed(2)}`;
+      $("totalSavings").textContent = `$${(directSavings + autoSavings).toFixed(2)}`;
+      $("nutritionScore").textContent = `${nutritionScore()}/100`;
+      $("cartTotal").textContent = `$${finalTotal.toFixed(2)}`;
+      $("cartTotal").classList.toggle("warn", overBudget);
+      $("budgetFlag").style.display = overBudget ? "block" : "none";
+      $("budgetFlag").textContent = overBudget
+        ? `Over budget by $${(finalTotal - profile.budgetCap).toFixed(2)}`
+        : "Over budget";
+    }
+
+    function updateButtons(){
+      const canAddAll = matched.some(it => it.status === "ok") && matched.some(it => it.status === "ok" && !cart.some(c=>c.key===it.key));
+      $("btnAddAll").disabled = !canAddAll;
+      $("btnAddAllTop").disabled = !canAddAll;
+      if(cart.length === 0){
+        $("btnCheckout").disabled = true;
+      }
+      if(shopMode === "delivery"){
+        $("btnViewRoute").disabled = true;
+      }
+    }
+
+    function addToCart(item){
+      if(cart.some(c=>c.key===item.key)) return;
+      cart.push(item);
+      renderCart();
+      renderMatches();
+      renderSummary();
+      renderRecommendations();
+      renderGuardrails();
+      updateButtons();
+      stepState("done","done","active", cart.length ? "active" : "");
+      feedPush("ai", `Added ${item.key}.`);
+      toast("Added to cart");
+      setStatus("good","Cart updated");
+      $("hintText").textContent = "Keep adding, or hit Add all to cart.";
+      saveState();
+    }
+
+    function scan(){
+      const input = $("recipeInput").value.trim();
+      if(!input){
+        setStatus("bad","Paste ingredients");
+        toast("Paste ingredients first");
+        return;
+      }
+
+      setStatus("warn","Scanning");
+      stepState("active","","","");
+      $("hintText").textContent = "Scanning...";
+      feedPush("you","Scan this recipe.");
+      feedPush("ai","Scanning ingredients and matching store items.");
+      feedPush("ai", `Personalizing for ${profile.household} people with a ${profile.goal} plan.`);
+
+      const keys = parse(input);
+      matched = match(keys);
+
+      setTimeout(()=>{
+        const out = matched.filter(x=>x.status==="out").length;
+        const unc = matched.filter(x=>x.status==="uncertain").length;
+        const blocked = matched.filter(x=>x.status==="blocked").length;
+
+        renderMatches();
+        renderRecommendations();
+        renderGuardrails();
+        updateButtons();
+
+        if(blocked > 0){
+          setStatus("warn","Profile conflicts");
+          feedPush("ai", `${blocked} item(s) conflict with your diet/allergen profile. Tap Replace.`);
+        } else if(out > 0){
+          setStatus("warn","Needs attention");
+          feedPush("ai", `${out} item out of stock. Tap Replace to keep moving.`);
+        } else if(unc > 0){
+          setStatus("warn","Confirm items");
+          feedPush("ai", `Some items need confirmation. Tap Confirm, then add to cart.`);
+        } else {
+          setStatus("good","Matched");
+          feedPush("ai","All items matched. Add individually or add all.");
+        }
+
+        stepState("done","active","","");
+        $("hintText").textContent = "Review matches, then add to cart.";
+        toast("Matches ready");
+        saveState();
+      }, 700);
+    }
+
+    let subIndex = null;
+
+    function openSub(idx){
+      subIndex = idx;
+      const it = matched[idx];
+      let options = subs[it.key] || [];
+      if(options.length === 0){
+        const fallbackPool = Object.values(recCatalog).flat();
+        options = fallbackPool
+          .filter(o => isAllowedForProfile(o.key))
+          .filter(o => !matched.some(m => m.key === o.key))
+          .slice(0, 3)
+          .map(o => ({ name:o.key, aisle:o.aisle, dept:o.dept, price:o.price, coupon:o.coupon, note:o.reason }));
+      }
+
+      $("subTitle").textContent = `Substitute for ${it.key}`;
+      $("subSubtitle").textContent = it.status === "blocked"
+        ? `${it.key} conflicts with your profile. Pick a compatible replacement.`
+        : `${it.key} is out of stock. Pick a replacement.`;
+
+      const grid = $("subGrid");
+      grid.innerHTML = "";
+
+      options.forEach((o)=>{
+        const div = document.createElement("div");
+        div.className = "opt";
+        div.innerHTML = `
+          <b>${o.name}</b>
+          <span>${o.dept} · ${o.aisle} · $${o.price.toFixed(2)}<br>${o.note}</span>
+          <div class="tagRow">
+            <span class="tag ai">Replacement</span>
+            <span class="tag savings">Savings ready</span>
+          </div>
+        `;
+        div.onclick = ()=>{
+          matched[subIndex] = {
+            key:o.name,
+            aisle:o.aisle,
+            dept:o.dept,
+            coupon:o.coupon,
+            confidence:"high",
+            price:o.price,
+            inStock:true,
+            status:"ok"
+          };
+          closeSub();
+          renderMatches();
+          renderRecommendations();
+          renderGuardrails();
+          updateButtons();
+          feedPush("ai", `Swapped in ${o.name}. Ready to add.`);
+          toast("Substitution selected");
+          setStatus("good","Updated");
+          saveState();
+        };
+        grid.appendChild(div);
+      });
+
+      if(options.length === 0){
+        grid.innerHTML = `<div class="muted" style="font-size:13px">No compatible replacements available right now.</div>`;
+      }
+
+      $("subBackdrop").style.display = "flex";
+    }
+    function closeSub(){
+      $("subBackdrop").style.display = "none";
+    }
+
+    function openRoute(){
+      if(shopMode === "delivery"){
+        toast("Switch to in-store mode for route");
+        return;
+      }
+      if(cart.length === 0){
+        toast("Add items first");
+        return;
+      }
+      const parseAisle = (a)=>{
+        const m = a.match(/Aisle\s+(\d+)/i);
+        if(m) return parseInt(m[1],10);
+        if(a.toLowerCase().includes("produce")) return 0;
+        return 99;
+      };
+
+      const sorted = [...cart].sort((a,b)=>parseAisle(a.aisle)-parseAisle(b.aisle));
+      const stops = [];
+      const seen = new Set();
+      for(const it of sorted){
+        if(seen.has(it.aisle)) continue;
+        seen.add(it.aisle);
+        stops.push(it.aisle);
+      }
+
+      const body = $("routeBody");
+      body.innerHTML = `
+        <div class="list">
+          ${stops.map((s, i)=>`
+            <div class="item">
+              <div class="itemL">
+                <div class="icon ok">${i+1}</div>
+                <div class="itemText">
+                  <b>${s}</b>
+                  <div class="meta">${sorted.filter(x=>x.aisle===s).map(x=>x.key).join(", ")}</div>
+                  <div class="tags">
+                    <span class="tag ai">Optimized</span>
+                  </div>
+                </div>
+              </div>
+              <div class="itemR">
+                <span class="tag savings">Fast</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      $("routeBackdrop").style.display = "flex";
+      stepState("done","done","done","active");
+      feedPush("ai","Route ready. Knock it out in one clean loop.");
+      setStatus("good","Route ready");
+      toast("Route ready");
+    }
+    function closeRoute(){
+      $("routeBackdrop").style.display = "none";
+    }
+
+    function openDeliveryHandoff(){
+      if(cart.length === 0){
+        toast("Add items first");
+        return;
+      }
+      const options = [
+        { name:"Savory Express", eta:"35-55 min", fee:3.99 },
+        { name:"Local Market Delivery", eta:"50-75 min", fee:2.99 },
+        { name:"Next-day Saver", eta:"Tomorrow morning", fee:0.00 }
+      ];
+      const grid = $("deliveryGrid");
+      grid.innerHTML = "";
+      options.forEach((o)=>{
+        const div = document.createElement("div");
+        div.className = "opt";
+        div.innerHTML = `
+          <b>${o.name}</b>
+          <span>ETA: ${o.eta}<br>Service fee: $${o.fee.toFixed(2)}</span>
+          <div class="tagRow">
+            <span class="tag ai">Ready cart</span>
+          </div>
+        `;
+        div.onclick = ()=>{
+          $("deliveryBackdrop").style.display = "none";
+          feedPush("ai", `Handoff complete to ${o.name}. Your mock delivery cart is ready.`);
+          stepState("done","done","done","done");
+          $("hintText").textContent = `Delivery scheduled with ${o.name}.`;
+          $("btnCheckout").textContent = "Delivery scheduled";
+          $("btnCheckout").disabled = true;
+          setStatus("good","Delivery ready");
+          toast("Delivery handoff complete");
+          openOrderConfirm("delivery", o.name);
+          saveState();
+        };
+        grid.appendChild(div);
+      });
+      $("deliveryBackdrop").style.display = "flex";
+    }
+
+    function closeDelivery(){
+      $("deliveryBackdrop").style.display = "none";
+    }
+
+    function formatFutureTime(minutes){
+      const d = new Date(Date.now() + (minutes * 60000));
+      return d.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+    }
+
+    function openOrderConfirm(kind, provider){
+      if(kind === "delivery"){
+        const etaMin = 35 + Math.floor(Math.random() * 35);
+        $("confirmTitle").textContent = "Woohoo! Your order is on the way.";
+        $("confirmSubtitle").textContent = `Expected delivery time: ${formatFutureTime(etaMin)}.`;
+        $("confirmBody").innerHTML = `<div class="list"><div class="item"><div class="itemL"><div class="icon ok">✓</div><div class="itemText"><b>Delivery confirmed</b><div class="meta">${provider || "Savory Express"} is preparing your order now.</div></div></div></div></div>`;
+      } else {
+        const readyMin = 20 + Math.floor(Math.random() * 31);
+        $("confirmTitle").textContent = "Woohoo! Your pickup order is confirmed.";
+        $("confirmSubtitle").textContent = `Ready for store pick up at: ${formatFutureTime(readyMin)}.`;
+        $("confirmBody").innerHTML = `<div class="list"><div class="item"><div class="itemL"><div class="icon ok">✓</div><div class="itemText"><b>Pickup confirmed</b><div class="meta">Head to the front pickup zone when your order is ready.</div></div></div></div></div>`;
+      }
+      $("confirmBackdrop").style.display = "flex";
+    }
+
+    function closeOrderConfirm(){
+      $("confirmBackdrop").style.display = "none";
+    }
+
+    function handleAsk(){
+      const input = $("askInput");
+      const msg = input.value.trim();
+      if(!msg) return;
+      input.value = "";
+      feedPush("you", msg);
+      const m = msg.toLowerCase();
+
+      if(m.includes("budget")){
+        const spend = totalSpend().toFixed(2);
+        feedPush("ai", `Current spend is $${spend}. Cap is $${profile.budgetCap.toFixed(2)}.`);
+        return;
+      }
+      if(m.includes("delivery")){
+        setMode("delivery");
+        feedPush("ai","Switched to delivery mode. Use checkout to choose a destination.");
+        saveState();
+        return;
+      }
+      if(m.includes("store mode") || m.includes("route")){
+        setMode("store");
+        feedPush("ai","Switched to in-store mode.");
+        if(m.includes("route") && cart.length) openRoute();
+        saveState();
+        return;
+      }
+      if(m.includes("protein")){
+        $("goalSelect").value = "protein";
+        syncProfileFromControls();
+        feedPush("ai","Updated to higher protein goal.");
+        return;
+      }
+      if(m.includes("cheaper") || m.includes("save money") || m.includes("budget mode")){
+        $("goalSelect").value = "budget";
+        syncProfileFromControls();
+        feedPush("ai","Updated to lower-cost planning mode.");
+        return;
+      }
+      if(m.includes("vegetarian")){
+        $("dietSelect").value = "vegetarian";
+        syncProfileFromControls();
+        feedPush("ai","Diet style switched to vegetarian.");
+        return;
+      }
+      if(m.includes("scan")){
+        scan();
+        return;
+      }
+      if(m.includes("add all")){
+        addAll();
+        return;
+      }
+      if(m.includes("refresh")){
+        refreshMarketData();
+        return;
+      }
+
+      const score = nutritionScore();
+      feedPush("ai", `I can tune budget, diet, delivery mode, refresh live data, or scan/add all. Nutrition score is ${score}/100.`);
+    }
+
+    function resetAll(showLoader = false){
+      matched = [];
+      cart = [];
+      subIndex = null;
+      profile.goal = "balanced";
+      profile.household = 2;
+      profile.access = "hybrid";
+      profile.diet = "omnivore";
+      profile.allergen = "none";
+      profile.budgetCap = 35;
+      $("goalSelect").value = profile.goal;
+      $("householdSelect").value = String(profile.household);
+      $("accessSelect").value = profile.access;
+      $("dietSelect").value = profile.diet;
+      $("allergenSelect").value = profile.allergen;
+      $("budgetInput").value = String(profile.budgetCap);
+
+      $("recipeInput").value = `1 lb chicken breast
+2 bell peppers
+1 head broccoli
+2 carrots
+1 cup jasmine rice
+1 tbsp soy sauce
+1 tbsp olive oil
+2 cloves garlic
+salt
+black pepper`;
+
+      $("matchList").innerHTML = `<div class="muted" style="font-size:13px">No matches yet. Scan to populate.</div>`;
+      $("cartList").innerHTML = `<div class="muted" style="font-size:13px">Cart is empty.</div>`;
+      $("cartCount").textContent = "0";
+      $("totalSavings").textContent = "$0.00";
+      $("autoCoupons").textContent = "$0.00";
+      $("cartTotal").textContent = "$0.00";
+      $("cartTotal").classList.remove("warn");
+      $("budgetFlag").style.display = "none";
+      $("btnCheckout").disabled = true;
+      $("btnViewRoute").disabled = true;
+      $("btnAddAll").disabled = true;
+      $("btnAddAllTop").disabled = true;
+      $("nutritionScore").textContent = "0/100";
+      $("askInput").value = "";
+
+      $("feed").innerHTML = "";
+      feedPush("ai","Ready when you are. Scan a recipe and I will build your cart.");
+      stepState("active","","","");
+      setStatus("idle","Ready");
+      $("hintText").textContent = "Scan to generate matches.";
+      setMode(profile.access === "delivery" ? "delivery" : "store");
+      renderRecommendations();
+      renderGuardrails();
+      toast("Reset");
+      saveState();
+      if(showLoader) runLoaderSequence();
+    }
+
+    function addAll(){
+      const eligible = matched.filter(it => it.status === "ok" && !cart.some(c=>c.key===it.key));
+      if(eligible.length === 0){
+        toast("Nothing to add");
+        return;
+      }
+      eligible.forEach(it => cart.push(it));
+      renderCart();
+      renderMatches();
+      renderSummary();
+      renderRecommendations();
+      updateButtons();
+      stepState("done","done","active","active");
+      feedPush("ai", `Added ${eligible.length} items to cart. Savings and coupons applied.`);
+      setStatus("good","Added all");
+      $("hintText").textContent = "Cart is ready. You can view route or checkout.";
+      toast("Added all");
+      saveState();
+    }
+
+    // Wire up
+    $("btnScan").onclick = scan;
+    $("btnLoad").onclick = ()=>{
+      $("recipeInput").value = `1 lb chicken breast
+2 bell peppers
+1 head broccoli
+2 carrots
+1 cup jasmine rice
+1 tbsp soy sauce
+1 tbsp olive oil
+2 cloves garlic
+salt
+black pepper`;
+      toast("Demo loaded");
+      saveState();
+    };
+    $("btnClear").onclick = ()=>{
+      $("recipeInput").value = "";
+      toast("Cleared");
+      saveState();
+    };
+
+    $("btnReset").onclick = ()=> resetAll(true);
+
+    $("btnAddAll").onclick = addAll;
+    $("btnAddAllTop").onclick = addAll;
+    $("btnModeStore").onclick = ()=>{
+      setMode("store");
+      feedPush("ai","In-store mode active. Route optimization available.");
+      setStatus("good","In-store mode");
+    };
+    $("btnModeDelivery").onclick = ()=>{
+      setMode("delivery");
+      feedPush("ai","Delivery mode active. I will convert your list to an online cart.");
+      setStatus("good","Delivery mode");
+    };
+    $("goalSelect").onchange = ()=>{
+      syncProfileFromControls();
+      feedPush("ai","Updated your nutrition profile. Recommendations refreshed.");
+    };
+    $("householdSelect").onchange = ()=>{
+      syncProfileFromControls();
+      feedPush("ai", `Household size updated to ${$("householdSelect").value}.`);
+    };
+    $("accessSelect").onchange = ()=>{
+      syncProfileFromControls();
+      feedPush("ai","Shopping access preference updated.");
+    };
+    $("dietSelect").onchange = ()=>{
+      syncProfileFromControls();
+      feedPush("ai","Diet style updated.");
+    };
+    $("allergenSelect").onchange = ()=>{
+      syncProfileFromControls();
+      feedPush("ai","Allergen filter updated.");
+    };
+    $("budgetInput").onchange = ()=>{
+      syncProfileFromControls();
+      feedPush("ai", `Budget cap set to $${profile.budgetCap.toFixed(2)}.`);
+    };
+    $("btnRefreshData").onclick = refreshMarketData;
+    $("askInput").addEventListener("keydown", (e)=>{
+      if(e.key === "Enter") handleAsk();
+    });
+
+    $("btnViewRoute").onclick = openRoute;
+    $("routeClose").onclick = closeRoute;
+    $("routeBackdrop").onclick = (e)=>{ if(e.target.id==="routeBackdrop") closeRoute(); };
+
+    $("subClose").onclick = closeSub;
+    $("subBackdrop").onclick = (e)=>{ if(e.target.id==="subBackdrop") closeSub(); };
+    $("deliveryClose").onclick = closeDelivery;
+    $("deliveryBackdrop").onclick = (e)=>{ if(e.target.id==="deliveryBackdrop") closeDelivery(); };
+    $("confirmClose").onclick = closeOrderConfirm;
+    $("confirmBackdrop").onclick = (e)=>{ if(e.target.id==="confirmBackdrop") closeOrderConfirm(); };
+
+    $("btnCheckout").onclick = ()=>{
+      if(shopMode === "delivery"){
+        openDeliveryHandoff();
+        feedPush("ai","Choose a provider to complete delivery handoff.");
+        setStatus("good","Choose destination");
+      } else {
+        feedPush("ai","Checkout started.");
+        stepState("done","done","done","done");
+        $("hintText").textContent = "Checkout confirmed. Your list is complete.";
+        $("btnCheckout").textContent = "Order confirmed";
+        $("btnCheckout").disabled = true;
+        setStatus("good","Checkout");
+        toast("Order confirmed");
+        openOrderConfirm("pickup");
+      }
+      saveState();
+    };
+
+    // Initial state
+    if(loadState()){
+      setMode(shopMode);
+      renderMatches();
+      renderCart();
+      renderSummary();
+      renderRecommendations();
+      renderGuardrails();
+      updateButtons();
+      $("feed").innerHTML = "";
+      feedPush("ai","Restored your previous session.");
+      setStatus("good","Restored");
+      runLoaderSequence();
+    } else {
+      resetAll();
+      runLoaderSequence();
+    }
+  </script>
+</body>
+</html>
