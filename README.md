@@ -4,6 +4,8 @@
 
 > 📌 A self-contained front-end prototype (single `index.html`, no build step) exploring the UX of an AI grocery assistant. Deployable to Netlify or Vercel in seconds.
 
+[Project walkthrough · Walk through a sample grocery basket and an ingredient swap](https://austinparkerstevens.com/projects/savory)
+
 ---
 
 ## The idea
